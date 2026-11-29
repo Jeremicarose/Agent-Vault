@@ -2,7 +2,7 @@ import {
   parseExecuteErrorResponse,
   type ExecuteSessionRequest,
 } from '@x402/contracts'
-import { buildInternalServiceAuthHeader } from '@web/lib/auth/internal'
+import { buildInternalServiceAuthHeader } from '../auth/internal.js'
 import type { Hex } from 'viem'
 
 export interface RelayExecutionSuccess {

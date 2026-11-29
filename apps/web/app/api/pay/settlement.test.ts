@@ -47,4 +47,19 @@ describe('verifyPaymentSettlement input validation', () => {
       error: 'Invalid to address',
     })
   })
+
+  it('rejects a non-numeric amount before any network call', async () => {
+    const result = await verifyPaymentSettlement({
+      txHash: '0x' + '1'.repeat(64),
+      chainId: 296,
+      token: '0x' + 'a'.repeat(40),
+      to: '0x' + 'b'.repeat(40),
+      amount: 'not-a-number',
+    })
+
+    assert.deepEqual(result, {
+      settled: false,
+      error: 'Invalid amount — expected base units as a decimal string',
+    })
+  })
 })

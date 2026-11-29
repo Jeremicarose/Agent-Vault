@@ -3,7 +3,8 @@
  * Stdio MCP bridge for Claude Code
  *
  * Connects directly via stdin/stdout — no HTTP, no OAuth.
- * Loads tools from the database and proxies API calls in demo mode.
+ * Loads tools from the database. Simulation mode is restricted to
+ * non-production environments and fails closed in production.
  */
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'url'
@@ -11,6 +12,7 @@ import { dirname, resolve } from 'path'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
+import { isDemoModeAllowed } from './runtime.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
@@ -22,13 +24,9 @@ dotenv.config({ path: resolve(appRoot, '.env') })
 const NEXT_APP_URL = process.env.NEXT_APP_URL ?? 'http://localhost:3000'
 const MCP_SLUG = process.argv[2] ?? 'my-agent'
 
-function isDemoModeAllowed(): boolean {
-  return process.env.NODE_ENV !== 'production' || process.env.MCP_DEV_MODE === 'true'
-}
-
 async function main() {
   if (!isDemoModeAllowed()) {
-    console.error('[stdio-bridge] Demo stdio bridge is disabled in production')
+    console.error('[stdio-bridge] Simulation stdio bridge is disabled in production')
     process.exit(1)
   }
 

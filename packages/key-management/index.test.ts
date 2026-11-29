@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { generateKeyPairSync } from 'node:crypto'
 import { mkdtempSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
@@ -24,14 +25,11 @@ test('file provider loads PEMs from disk', () => {
   const publicPath = join(dir, 'public.pem')
   const privatePath = join(dir, 'private.pem')
 
-  const { publicKey, privateKey } = (() => {
-    const { generateKeyPairSync } = require('crypto')
-    return generateKeyPairSync('rsa', {
-      modulusLength: 2048,
-      publicKeyEncoding: { type: 'spki', format: 'pem' },
-      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
-    })
-  })()
+  const { publicKey, privateKey } = generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  })
 
   writeFileSync(publicPath, publicKey)
   writeFileSync(privatePath, privateKey)

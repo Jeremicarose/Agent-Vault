@@ -4,7 +4,7 @@ import { submitRelayExecution } from './relay-execution'
 import {
   EXECUTE_ERROR_CODES,
   type ExecuteSessionRequest,
-} from '../../../../packages/contracts/execute'
+} from '@x402/contracts'
 
 const validPayload: ExecuteSessionRequest = {
   ownerAddress: '0x1111111111111111111111111111111111111111',

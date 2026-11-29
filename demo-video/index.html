@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>AgentVault — 90-second proof walkthrough</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0b0f14;
+        --panel: #111820;
+        --ink: #e6edf3;
+        --muted: #a9b6c3;
+        --line: #2a3743;
+        --mint: #4ade80;
+        --danger: #ff7b72;
+        --display: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --mono: ui-monospace, monospace;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+        color: var(--ink);
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: var(--display);
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+
+      .label {
+        position: absolute;
+        left: 96px;
+        top: 96px;
+        font-family: var(--mono);
+        font-size: 30px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .sim-tag {
+        position: absolute;
+        right: 96px;
+        top: 96px;
+        padding: 8px 16px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        font-family: var(--mono);
+        font-size: 28px;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+
+      .headline {
+        position: absolute;
+        left: 96px;
+        top: 160px;
+        width: 1728px;
+        font-size: 76px;
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.025em;
+        color: var(--ink);
+      }
+
+      .headline .mint {
+        color: var(--mint);
+      }
+
+      .read {
+        position: absolute;
+        left: 96px;
+        bottom: 128px;
+        max-width: 1600px;
+        font-family: var(--mono);
+        font-size: 40px;
+        font-weight: 500;
+        line-height: 1.25;
+        color: var(--ink);
+      }
+
+      .rule {
+        position: absolute;
+        left: 96px;
+        bottom: 80px;
+        width: 1728px;
+        height: 2px;
+        background: var(--line);
+      }
+
+      .rule-progress {
+        position: absolute;
+        inset: 0;
+        background: var(--mint);
+        transform: scaleX(0);
+        transform-origin: left center;
+      }
+
+      .dot {
+        position: absolute;
+        bottom: 72px;
+        width: 18px;
+        height: 18px;
+        border: 2px solid var(--ground);
+        border-radius: 50%;
+        background: var(--line);
+        transform-origin: center;
+      }
+
+      .d0 { left: 96px; }
+      .d1 { left: 528px; }
+      .d2 { left: 960px; }
+      .d3 { left: 1392px; }
+      .d4 { left: 1814px; }
+
+      .panel {
+        position: absolute;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
+      }
+
+      .panel-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 52px;
+        padding: 0 24px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .panel-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--line);
+      }
+
+      .mono {
+        font-family: var(--mono);
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .mint {
+        color: var(--mint);
+      }
+
+      .danger {
+        color: var(--danger);
+      }
+
+      .reveal {
+        opacity: 0;
+      }
+
+      /* Scene 1 */
+      #hook-terminal {
+        left: 96px;
+        top: 330px;
+        width: 900px;
+        height: 310px;
+      }
+      #hook-command,
+      #hook-out-1,
+      #hook-out-2 {
+        position: absolute;
+        left: 28px;
+        font-family: var(--mono);
+        font-size: 32px;
+        line-height: 1.45;
+        white-space: nowrap;
+      }
+      #hook-command { top: 86px; }
+      #hook-out-1 { top: 142px; }
+      #hook-out-2 { top: 198px; }
+      #owner-badge,
+      #session-badge {
+        position: absolute;
+        left: 1070px;
+        width: 754px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+        padding: 28px 32px;
+        font-family: var(--mono);
+        font-size: 34px;
+        line-height: 1.3;
+      }
+      #owner-badge {
+        top: 330px;
+        height: 128px;
+        color: var(--danger);
+      }
+      #session-badge {
+        top: 490px;
+        height: 150px;
+        color: var(--mint);
+        border-color: var(--mint);
+      }
+      #strike {
+        position: absolute;
+        left: 32px;
+        top: 64px;
+        width: 690px;
+        height: 3px;
+        background: var(--danger);
+        transform: scaleX(0);
+        transform-origin: left center;
+      }
+      #session-badge .small {
+        display: block;
+        margin-top: 10px;
+        font-size: 28px;
+        color: var(--muted);
+      }
+
+      /* Scene 2 */
+      #tool-card {
+        left: 96px;
+        top: 330px;
+        width: 820px;
+        height: 420px;
+        padding: 32px;
+      }
+      #tool-name {
+        font-family: var(--mono);
+        font-size: 46px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      #tool-kind {
+        margin-top: 10px;
+        font-family: var(--mono);
+        font-size: 28px;
+        letter-spacing: 0.08em;
+        color: var(--mint);
+      }
+      .schema-row {
+        position: absolute;
+        left: 32px;
+        width: 756px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        font-family: var(--mono);
+        font-size: 30px;
+        color: var(--ink);
+      }
+      #schema-1 { top: 168px; }
+      #schema-2 { top: 236px; }
+      #schema-3 { top: 304px; }
+      #tool-list {
+        right: 96px;
+        top: 330px;
+        width: 800px;
+        height: 420px;
+        padding: 32px;
+      }
+      .tool-row {
+        position: absolute;
+        left: 32px;
+        width: 736px;
+        font-family: var(--mono);
+        font-size: 32px;
+        line-height: 1.4;
+      }
+      #tool-row-1 { top: 96px; }
+      #tool-row-2 { top: 164px; }
+      #tool-row-3 { top: 232px; }
+      #tool-row-4 { top: 300px; }
+      #agent-arrow {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 58px;
+        height: 58px;
+        z-index: 4;
+      }
+      #agent-arrow path {
+        fill: var(--ink);
+        stroke: var(--ground);
+        stroke-width: 1.5px;
+        stroke-linejoin: round;
+      }
+      #agent-tag {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 4;
+        padding: 8px 14px;
+        border-radius: 6px;
+        background: var(--mint);
+        color: #07140c;
+        font-family: var(--mono);
+        font-size: 28px;
+        font-weight: 700;
+      }
+      #click-ring {
+        position: absolute;
+        left: 430px;
+        top: 520px;
+        width: 92px;
+        height: 92px;
+        margin: -46px 0 0 -46px;
+        border: 2px solid var(--mint);
+        border-radius: 50%;
+        opacity: 0;
+      }
+
+      /* Scene 3 */
+      #scope-card {
+        left: 96px;
+        top: 330px;
+        width: 1060px;
+        height: 420px;
+        padding: 32px;
+        border-color: var(--mint);
+      }
+      #scope-title {
+        font-family: var(--mono);
+        font-size: 40px;
+        font-weight: 700;
+        color: var(--mint);
+      }
+      .scope-row {
+        position: absolute;
+        left: 32px;
+        width: 996px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        font-family: var(--mono);
+        font-size: 30px;
+        color: var(--ink);
+      }
+      #scope-1 { top: 116px; }
+      #scope-2 { top: 182px; }
+      #scope-3 { top: 248px; }
+      #scope-4 { top: 314px; }
+      #payment-card {
+        right: 96px;
+        top: 330px;
+        width: 660px;
+        height: 420px;
+        padding: 32px;
+      }
+      #payment-title {
+        font-family: var(--mono);
+        font-size: 30px;
+        color: var(--muted);
+      }
+      #payment-header {
+        position: absolute;
+        left: 32px;
+        top: 118px;
+        width: 596px;
+        font-family: var(--mono);
+        font-size: 30px;
+        line-height: 1.45;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      #payment-note {
+        position: absolute;
+        left: 32px;
+        bottom: 28px;
+        font-family: var(--mono);
+        font-size: 28px;
+        color: var(--muted);
+      }
+
+      /* Scene 4 */
+      #request-card {
+        left: 96px;
+        top: 330px;
+        width: 900px;
+        height: 420px;
+        padding: 32px;
+      }
+      #request-line {
+        font-family: var(--mono);
+        font-size: 34px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      #request-header {
+        margin-top: 26px;
+        font-family: var(--mono);
+        font-size: 30px;
+        color: var(--mint);
+      }
+      #gate-card {
+        right: 96px;
+        top: 330px;
+        width: 800px;
+        height: 420px;
+        padding: 32px;
+      }
+      .check-row {
+        position: absolute;
+        left: 32px;
+        width: 736px;
+        font-family: var(--mono);
+        font-size: 30px;
+        color: var(--muted);
+      }
+      #check-1 { top: 70px; }
+      #check-2 { top: 130px; }
+      #check-3 { top: 190px; }
+      #check-4 { top: 250px; }
+      #gate-status {
+        position: absolute;
+        left: 32px;
+        bottom: 30px;
+        width: 500px;
+        font-family: var(--mono);
+        font-size: 46px;
+        font-weight: 700;
+      }
+      #gate-402 { color: var(--danger); }
+      #gate-200 { color: var(--mint); opacity: 0; }
+
+      /* Scene 5 */
+      #code-card {
+        left: 96px;
+        top: 320px;
+        width: 1080px;
+        height: 440px;
+        padding: 32px;
+      }
+      .code-line {
+        position: absolute;
+        left: 32px;
+        width: 1016px;
+        font-family: var(--mono);
+        font-size: 30px;
+        line-height: 1.3;
+        color: var(--muted);
+      }
+      #code-1 { top: 96px; }
+      #code-2 { top: 150px; }
+      #code-3 { top: 204px; }
+      #code-4 { top: 258px; }
+      #code-hl {
+        position: absolute;
+        left: 24px;
+        top: 194px;
+        width: 1032px;
+        height: 64px;
+        background: rgba(74, 222, 128, 0.12);
+        border-left: 3px solid var(--mint);
+        opacity: 0;
+      }
+      #tx-card {
+        right: 96px;
+        top: 320px;
+        width: 640px;
+        height: 440px;
+        padding: 32px;
+      }
+      #tx-title {
+        font-family: var(--mono);
+        font-size: 30px;
+        color: var(--muted);
+      }
+      #tx-hash {
+        position: absolute;
+        left: 32px;
+        top: 120px;
+        width: 576px;
+        font-family: var(--mono);
+        font-size: 30px;
+        line-height: 1.4;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      #tx-note {
+        position: absolute;
+        left: 32px;
+        bottom: 32px;
+        font-family: var(--mono);
+        font-size: 28px;
+        color: var(--muted);
+      }
+
+      /* Scene 6 */
+      #receipt-card {
+        left: 96px;
+        top: 320px;
+        width: 1360px;
+        height: 460px;
+        padding: 36px;
+      }
+      .receipt-row {
+        position: absolute;
+        left: 36px;
+        width: 1288px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        font-family: var(--mono);
+        font-size: 30px;
+        color: var(--ink);
+      }
+      #receipt-1 { top: 104px; }
+      #receipt-2 { top: 168px; }
+      #receipt-3 { top: 232px; }
+      #receipt-4 { top: 296px; }
+      #receipt-5 { top: 360px; }
+      #receipt-underline {
+        position: absolute;
+        left: 150px;
+        top: 285px;
+        width: 280px;
+        height: 3px;
+        background: var(--mint);
+        transform: scaleX(0);
+        transform-origin: left center;
+      }
+      #stamp {
+        position: absolute;
+        right: 130px;
+        top: 470px;
+        padding: 18px 26px;
+        border: 3px solid var(--mint);
+        border-radius: 8px;
+        color: var(--mint);
+        font-family: var(--mono);
+        font-size: 36px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        transform: rotate(-6deg) scale(1.6);
+        opacity: 0;
+      }
+
+      /* Scene 7 */
+      #audit-card {
+        left: 96px;
+        top: 320px;
+        width: 1728px;
+        height: 460px;
+        padding: 36px;
+      }
+      #audit-head {
+        display: grid;
+        grid-template-columns: 260px 300px 300px 420px 1fr;
+        gap: 24px;
+        font-family: var(--mono);
+        font-size: 28px;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      #audit-row {
+        position: absolute;
+        left: 36px;
+        top: 150px;
+        width: 1656px;
+        display: grid;
+        grid-template-columns: 260px 300px 300px 420px 1fr;
+        gap: 24px;
+        padding: 30px 0;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        font-family: var(--mono);
+        font-size: 30px;
+        color: var(--ink);
+        opacity: 0;
+      }
+      #audit-row span:last-child {
+        color: var(--mint);
+      }
+
+      /* Scene 8 */
+      #claim {
+        position: absolute;
+        left: 96px;
+        top: 360px;
+        width: 1728px;
+        font-size: 104px;
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+      }
+      #claim-underline {
+        position: absolute;
+        left: 96px;
+        top: 600px;
+        width: 980px;
+        height: 4px;
+        background: var(--mint);
+        transform: scaleX(0);
+        transform-origin: left center;
+      }
+      #claim-note {
+        position: absolute;
+        left: 96px;
+        top: 660px;
+        font-family: var(--mono);
+        font-size: 32px;
+        color: var(--muted);
+      }
+
+      /* Scene 9 */
+      #end-mark {
+        position: absolute;
+        left: 96px;
+        top: 340px;
+        font-size: 132px;
+        font-weight: 900;
+        letter-spacing: -0.04em;
+        color: var(--ink);
+      }
+      #end-url {
+        position: absolute;
+        left: 96px;
+        top: 510px;
+        font-family: var(--mono);
+        font-size: 38px;
+        color: var(--mint);
+      }
+      #end-status {
+        position: absolute;
+        left: 96px;
+        top: 592px;
+        font-family: var(--mono);
+        font-size: 32px;
+        color: var(--muted);
+      }
+      #end-note {
+        position: absolute;
+        left: 96px;
+        top: 650px;
+        font-family: var(--mono);
+        font-size: 30px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      class="clip"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="90"
+      data-fps="30"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- 0–7 s: hook -->
+      <section id="s1" class="scene clip" data-start="0" data-duration="7" data-track-index="0">
+        <div class="label">01 · Hook</div>
+        <div class="sim-tag">SIMULATED WALKTHROUGH</div>
+        <div class="headline">No private key shared.</div>
+        <div id="hook-terminal" class="panel">
+          <div class="panel-bar"><span class="panel-dot"></span><span class="panel-dot"></span><span class="panel-dot"></span></div>
+          <div id="hook-command"><span class="muted">$</span> agent call <span class="mint">--tool token_price_api</span></div>
+          <div id="hook-out-1" class="muted reveal">&gt; resolving capability…</div>
+          <div id="hook-out-2" class="mint reveal">&gt; scope: session key</div>
+        </div>
+        <div id="owner-badge" class="reveal">owner private key<div id="strike"></div></div>
+        <div id="session-badge" class="reveal">session key<span class="small">target · selector · value · expiry</span></div>
+        <div id="read-1" class="read reveal">The agent gets a bounded key, not the wallet.</div>
+        <div class="rule"><div id="rule-1" class="rule-progress"></div></div>
+        <div id="dot-1-0" class="dot d0"></div><div id="dot-1-1" class="dot d1"></div><div id="dot-1-2" class="dot d2"></div><div id="dot-1-3" class="dot d3"></div><div id="dot-1-4" class="dot d4"></div>
+      </section>
+
+      <!-- 7–17 s: MCP discovery -->
+      <section id="s2" class="scene clip" data-start="7" data-duration="10" data-track-index="0">
+        <div class="label">02 · MCP discovery</div>
+        <div class="sim-tag">SIMULATED WALKTHROUGH</div>
+        <div class="headline">Agent finds the tool through <span class="mint">MCP</span>.</div>
+        <div id="tool-card" class="panel reveal">
+          <div id="tool-name">token_price_api</div>
+          <div id="tool-kind">MCP TOOL</div>
+          <div id="schema-1" class="schema-row reveal">input · none</div>
+          <div id="schema-2" class="schema-row reveal">output · hbar_usd</div>
+          <div id="schema-3" class="schema-row reveal">cost · 0.005 HBAR</div>
+        </div>
+        <div id="tool-list" class="panel reveal">
+          <div id="tool-row-1" class="tool-row reveal"><span class="muted">$</span> tools.list()</div>
+          <div id="tool-row-2" class="tool-row muted reveal">token_price_api</div>
+          <div id="tool-row-3" class="tool-row muted reveal">create_session</div>
+          <div id="tool-row-4" class="tool-row muted reveal">execute_with_session</div>
+        </div>
+        <svg id="agent-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3 L5 19 L9 15 L12 22 L15 20.5 L11.5 14 L18 14 Z" /></svg>
+        <div id="agent-tag" class="reveal">agent · selecting</div>
+        <div id="click-ring"></div>
+        <div id="read-2" class="read reveal">One capability, one schema, one bounded call.</div>
+        <div class="rule"><div id="rule-2" class="rule-progress"></div></div>
+        <div id="dot-2-0" class="dot d0"></div><div id="dot-2-1" class="dot d1"></div><div id="dot-2-2" class="dot d2"></div><div id="dot-2-3" class="dot d3"></div><div id="dot-2-4" class="dot d4"></div>
+      </section>
+
+      <!-- 17–28 s: scoped payment -->
+      <section id="s3" class="scene clip" data-start="17" data-duration="11" data-track-index="0">
+        <div class="label">03 · Scoped payment</div>
+        <div class="sim-tag">SIMULATED WALKTHROUGH</div>
+        <div class="headline">Four limits travel with the call.</div>
+        <div id="scope-card" class="panel reveal">
+          <div id="scope-title">session key</div>
+          <div id="scope-1" class="scope-row reveal">target · token_price_api</div>
+          <div id="scope-2" class="scope-row reveal">selector · POST /quote</div>
+          <div id="scope-3" class="scope-row reveal">value · ≤ 0.005 HBAR</div>
+          <div id="scope-4" class="scope-row reveal">expiry · 10 minutes</div>
+        </div>
+        <div id="payment-card" class="panel reveal">
+          <div id="payment-title">SIGNED HEADER</div>
+          <div id="payment-header" class="reveal">X-PAYMENT: eyJpbnRlbnQi…<br />intent · 0x7f3c<br />nonce · 01</div>
+          <div id="payment-note">no wallet private key in the header</div>
+        </div>
+        <div id="read-3" class="read reveal">target · selector · value · expiry.</div>
+        <div class="rule"><div id="rule-3" class="rule-progress"></div></div>
+        <div id="dot-3-0" class="dot d0"></div><div id="dot-3-1" class="dot d1"></div><div id="dot-3-2" class="dot d2"></div><div id="dot-3-3" class="dot d3"></div><div id="dot-3-4" class="dot d4"></div>
+      </section>
+
+      <!-- 28–39 s: proxy gate -->
+      <section id="s4" class="scene clip" data-start="28" data-duration="11" data-track-index="0">
+        <div class="label">04 · Proxy gate</div>
+        <div class="sim-tag">SIMULATED WALKTHROUGH</div>
+        <div class="headline">Proxy verifies before forwarding.</div>
+        <div id="request-card" class="panel reveal">
+          <div id="request-line">POST /api/proxy/token_price_api</div>
+          <div id="request-header">X-PAYMENT · session-scoped</div>
+        </div>
+        <div id="gate-card" class="panel reveal">
+          <div id="check-1" class="check-row reveal">✓ recipient matches service</div>
+          <div id="check-2" class="check-row reveal">✓ amount ≥ listed price</div>
+          <div id="check-3" class="check-row reveal">✓ txHash on Hedera</div>
+          <div id="check-4" class="check-row reveal">✓ intent not replayed</div>
+          <div id="gate-status"><span id="gate-402">402 · unpaid</span><span id="gate-200">200 · verified</span></div>
+        </div>
+        <div id="read-4" class="read reveal">The 402 gate opens only after on-chain checks.</div>
+        <div class="rule"><div id="rule-4" class="rule-progress"></div></div>
+        <div id="dot-4-0" class="dot d0"></div><div id="dot-4-1" class="dot d1"></div><div id="dot-4-2" class="dot d2"></div><div id="dot-4-3" class="dot d3"></div><div id="dot-4-4" class="dot d4"></div>
+      </section>
+
+      <!-- 39–50 s: scoped execution -->
+      <section id="s5" class="scene clip" data-start="39" data-duration="11" data-track-index="0">
+        <div class="label">05 · Scoped execution</div>
+        <div class="sim-tag">SIMULATED WALKTHROUGH</div>
+        <div class="headline">AgentDelegator enforces the scope.</div>
+        <div id="code-card" class="panel reveal">
+          <div id="code-hl"></div>
+          <div id="code-1" class="code-line reveal">contract AgentDelegator {</div>
+          <div id="code-2" class="code-line reveal">  function executeWithSession(</div>
+          <div id="code-3" class="code-line mint reveal">    bytes32 sessionId, address target</div>
+          <div id="code-4" class="code-line reveal">  ) external; }</div>
+        </div>
+        <div id="tx-card" class="panel reveal">
+          <div id="tx-title">EXAMPLE RELAY RESULT</div>
+          <div id="tx-hash" class="reveal">contract 0x624f…7301d2<br />session 0x9c41…a8f2<br />tx 0x5d3a…c91f</div>
+          <div id="tx-note">illustrative identifiers, not a capture</div>
+        </div>
+        <div id="read-5" class="read reveal">Only the named target and selector can execute.</div>
+        <div class="rule"><div id="rule-5" class="rule-progress"></div></div>
+        <div id="dot-5-0" class="dot d0"></div><div id="dot-5-1" class="dot d1"></div><div id="dot-5-2" class="dot d2"></div><div id="dot-5-3" class="dot d3"></div><div id="dot-5-4" class="dot d4"></div>
+      </section>
+
+      <!-- 50–61 s: settlement -->
+      <section id="s6" class="scene clip" data-start="50" data-duration="11" data-track-index="0">
+        <div class="label">06 · Settlement</div>
+        <div class="sim-tag">SIMULATED WALKTHROUGH</div>
+        <div class="headline">On-chain transfer matched.</div>
+        <div id="receipt-card" class="panel reveal">
+          <div id="receipt-1" class="receipt-row reveal">asset · HBAR (HTS)</div>
+          <div id="receipt-2" class="receipt-row reveal">to · 0x9f41…2a08</div>
+          <div id="receipt-3" class="receipt-row reveal">amount · 0.005 HBAR</div>
+          <div id="receipt-4" class="receipt-row reveal">listed price · 0.005 HBAR</div>
+          <div id="receipt-5" class="receipt-row muted reveal">txHash · 0x5d3a…c91f</div>
+          <div id="receipt-underline"></div>
+        </div>
+        <div id="stamp">SETTLEMENT VERIFIED</div>
+        <div id="read-6" class="read reveal">The proxy checks the ERC-20 Transfer event.</div>
+        <div class="rule"><div id="rule-6" class="rule-progress"></div></div>
+        <div id="dot-6-0" class="dot d0"></div><div id="dot-6-1" class="dot d1"></div><div id="dot-6-2" class="dot d2"></div><div id="dot-6-3" class="dot d3"></div><div id="dot-6-4" class="dot d4"></div>
+      </section>
+
+      <!-- 61–73 s: HCS audit -->
+      <section id="s7" class="scene clip" data-start="61" data-duration="12" data-track-index="0">
+        <div class="label">07 · HCS audit</div>
+        <div class="sim-tag">SIMULATED WALKTHROUGH</div>
+        <div class="headline">Every action is auditable.</div>
+        <div id="audit-card" class="panel reveal">
+          <div id="audit-head"><span>TIME</span><span>TOOL</span><span>WALLET</span><span>TX HASH</span><span>CORRELATION</span></div>
+          <div id="audit-row"><span>12:41:08</span><span>token_price_api</span><span>0x9f41…2a08</span><span>0x5d3a…c91f</span><span>av-7f3c-01</span></div>
+        </div>
+        <div id="read-7" class="read reveal">One correlation ID links request, payment and audit.</div>
+        <div class="rule"><div id="rule-7" class="rule-progress"></div></div>
+        <div id="dot-7-0" class="dot d0"></div><div id="dot-7-1" class="dot d1"></div><div id="dot-7-2" class="dot d2"></div><div id="dot-7-3" class="dot d3"></div><div id="dot-7-4" class="dot d4"></div>
+      </section>
+
+      <!-- 73–79 s: claim -->
+      <section id="s8" class="scene clip" data-start="73" data-duration="6" data-track-index="0">
+        <div class="label">08 · Claim</div>
+        <div class="sim-tag">SIMULATED WALKTHROUGH</div>
+        <div id="claim" data-hold>Bounded autonomy.<br /><span class="mint">Visible proof.</span></div>
+        <div id="claim-underline"></div>
+        <div id="claim-note" class="reveal">Scoped keys · verified settlement · HCS audit trail</div>
+      </section>
+
+      <!-- 79–90 s: end card -->
+      <section id="s9" class="scene clip" data-start="79" data-duration="11" data-track-index="0">
+        <div id="end-mark" data-hold>AgentVault</div>
+        <div id="end-url" class="reveal">github.com/Jeremicarose/Agent-Vault</div>
+        <div id="end-status" class="reveal">Prototype · testnet · unaudited</div>
+        <div id="end-note" class="reveal">Walkthrough visualises the MCP paid path; identifiers are illustrative.</div>
+      </section>
+
+      <audio id="sfx-hook-1" class="clip" src=".media/audio/sfx/sfx_001.mp3" data-start="0.3" data-duration="0.4" data-volume="0.35" data-fade-in="0.02" data-fade-out="0.08"></audio>
+      <audio id="sfx-hook-2" class="clip" src=".media/audio/sfx/sfx_001.mp3" data-start="3.0" data-duration="0.4" data-volume="0.4" data-fade-in="0.02" data-fade-out="0.08"></audio>
+      <audio id="sfx-mcp-click" class="clip" src=".media/audio/sfx/sfx_001.mp3" data-start="8.4" data-duration="0.4" data-volume="0.35" data-fade-in="0.02" data-fade-out="0.08"></audio>
+      <audio id="sfx-scope-1" class="clip" src=".media/audio/sfx/sfx_001.mp3" data-start="18.4" data-duration="0.4" data-volume="0.35" data-fade-in="0.02" data-fade-out="0.08"></audio>
+      <audio id="sfx-scope-2" class="clip" src=".media/audio/sfx/sfx_001.mp3" data-start="19.4" data-duration="0.4" data-volume="0.35" data-fade-in="0.02" data-fade-out="0.08"></audio>
+      <audio id="sfx-scope-3" class="clip" src=".media/audio/sfx/sfx_001.mp3" data-start="20.4" data-duration="0.4" data-volume="0.35" data-fade-in="0.02" data-fade-out="0.08"></audio>
+      <audio id="sfx-gate" class="clip" src=".media/audio/sfx/sfx_002.mp3" data-start="36.3" data-duration="0.4" data-volume="0.45" data-fade-in="0.02" data-fade-out="0.08"></audio>
+      <audio id="sfx-settlement" class="clip" src=".media/audio/sfx/sfx_002.mp3" data-start="57.3" data-duration="0.4" data-volume="0.5" data-fade-in="0.02" data-fade-out="0.08"></audio>
+      <audio id="sfx-audit" class="clip" src=".media/audio/sfx/sfx_002.mp3" data-start="68.3" data-duration="0.4" data-volume="0.45" data-fade-in="0.02" data-fade-out="0.08"></audio>
+      <audio id="sfx-claim" class="clip" src=".media/audio/sfx/sfx_002.mp3" data-start="74.3" data-duration="0.4" data-volume="0.45" data-fade-in="0.02" data-fade-out="0.08"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      function reveal(sel, at, opts = {}) {
+        const { x = 0, y = 18, scale = 1, duration = 0.45, ease = "power4.out" } = opts;
+        tl.fromTo(sel, { opacity: 0, x, y, scale }, { opacity: 1, x: 0, y: 0, scale: 1, duration, ease }, at);
+      }
+
+      function rule(id, at) {
+        tl.fromTo(id, { scaleX: 0 }, { scaleX: 1, duration: 2.4, ease: "power2.inOut" }, at);
+      }
+
+      function activateDots(prefix, at) {
+        ["0", "1", "2", "3", "4"].forEach((n, i) => {
+          tl.to(`#${prefix}-${n}`, { backgroundColor: "#4ADE80", scale: 1.12, duration: 0.22, ease: "power2.out" }, at + i * 1.1);
+        });
+      }
+
+      function exitScene(sel, at) {
+        tl.to(sel, { x: -16, opacity: 0.25, duration: 0.28, ease: "power2.in" }, at);
+      }
+
+      // 01 · Hook
+      tl.fromTo("#hook-command", { x: -18 }, { x: 0, duration: 0.45, ease: "power4.out" }, 0);
+      reveal("#hook-out-1", 0.8);
+      reveal("#hook-out-2", 1.6);
+      reveal("#owner-badge", 0.9, { x: 28 });
+      tl.fromTo("#strike", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "power2.inOut" }, 2.3);
+      reveal("#session-badge", 3.1, { x: 32, scale: 0.98 });
+      reveal("#read-1", 4.2);
+      rule("#rule-1", 1.2);
+      activateDots("dot-1", 4.6);
+      exitScene("#s1 .panel, #owner-badge, #session-badge, #read-1", 6.6);
+
+      // 02 · MCP discovery
+      reveal("#tool-card", 7.3, { x: -28 });
+      reveal("#schema-1", 8.0);
+      reveal("#schema-2", 8.7);
+      reveal("#schema-3", 9.4);
+      reveal("#tool-list", 7.3, { x: 28 });
+      reveal("#tool-row-1", 7.9);
+      reveal("#tool-row-2", 8.6, { y: 10 });
+      reveal("#tool-row-3", 9.3, { y: 10 });
+      reveal("#tool-row-4", 10.0, { y: 10 });
+      reveal("#agent-tag", 7.6, { x: 20 });
+      tl.fromTo("#agent-arrow", { x: 1500, y: 760, opacity: 0 }, { x: 1500, y: 760, opacity: 1, duration: 0.3 }, 7.6);
+      tl.to("#agent-arrow", { x: 430, y: 520, duration: 1.1, ease: "power2.inOut" }, 8.4);
+      tl.to("#agent-tag", { x: 462, y: 472, duration: 1.1, ease: "power2.inOut" }, 8.4);
+      tl.fromTo("#click-ring", { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: "power2.out" }, 9.6);
+      tl.to("#click-ring", { scale: 1.8, opacity: 0, duration: 0.3, ease: "power2.out" }, 9.85);
+      reveal("#read-2", 12.0);
+      rule("#rule-2", 8.2);
+      activateDots("dot-2", 11.4);
+      exitScene("#s2 .panel, #read-2, #agent-arrow, #agent-tag", 16.6);
+
+      // 03 · Scoped payment
+      reveal("#scope-card", 17.3, { x: -28 });
+      reveal("#scope-1", 18.0);
+      reveal("#scope-2", 18.9);
+      reveal("#scope-3", 19.8);
+      reveal("#scope-4", 20.7);
+      reveal("#payment-card", 22.5, { x: 28 });
+      reveal("#payment-header", 23.2);
+      reveal("#read-3", 25.4);
+      rule("#rule-3", 18.0);
+      activateDots("dot-3", 21.6);
+      exitScene("#s3 .panel, #read-3", 26.6);
+
+      // 04 · Proxy gate
+      reveal("#request-card", 28.3, { x: -28 });
+      reveal("#gate-card", 28.3, { x: 28 });
+      reveal("#check-1", 29.2);
+      reveal("#check-2", 30.1);
+      reveal("#check-3", 31.0);
+      reveal("#check-4", 31.9);
+      tl.to("#gate-402", { opacity: 0, duration: 0.2, ease: "power2.in" }, 36.0);
+      tl.fromTo("#gate-200", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 36.1);
+      reveal("#read-4", 32.8);
+      rule("#rule-4", 29.0);
+      activateDots("dot-4", 32.4);
+      exitScene("#s4 .panel, #read-4", 37.6);
+
+      // 05 · Scoped execution
+      reveal("#code-card", 39.3, { x: -28 });
+      reveal("#code-1", 40.0);
+      reveal("#code-2", 40.8);
+      reveal("#code-3", 41.6);
+      reveal("#code-4", 42.4);
+      reveal("#code-hl", 41.5, { y: 0, duration: 0.3 });
+      reveal("#tx-card", 44.2, { x: 28 });
+      reveal("#tx-hash", 45.0);
+      reveal("#read-5", 46.2);
+      rule("#rule-5", 40.0);
+      activateDots("dot-5", 43.6);
+      exitScene("#s5 .panel, #code-hl, #read-5", 48.6);
+
+      // 06 · Settlement
+      reveal("#receipt-card", 50.3, { x: -24, scale: 0.98 });
+      reveal("#receipt-1", 51.2);
+      reveal("#receipt-2", 52.0);
+      reveal("#receipt-3", 52.8);
+      reveal("#receipt-4", 53.6);
+      reveal("#receipt-5", 54.4);
+      tl.fromTo("#receipt-underline", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power2.out" }, 55.2);
+      tl.fromTo("#stamp", { opacity: 0, scale: 1.6, rotation: -12 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.35, ease: "back.out(2)" }, 56.8);
+      reveal("#read-6", 51.0);
+      rule("#rule-6", 51.0);
+      activateDots("dot-6", 54.2);
+      exitScene("#s6 .panel, #stamp, #read-6", 59.6);
+
+      // 07 · HCS audit
+      reveal("#audit-card", 61.3, { x: -24, scale: 0.98 });
+      tl.fromTo("#audit-row", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.55, ease: "power4.out" }, 64.0);
+      reveal("#read-7", 67.0);
+      rule("#rule-7", 62.0);
+      activateDots("dot-7", 65.4);
+      exitScene("#s7 .panel, #read-7", 71.6);
+
+      // 08 · Claim
+      tl.fromTo("#claim", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 73.2);
+      tl.fromTo("#claim-underline", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power2.inOut" }, 74.2);
+      reveal("#claim-note", 74.8);
+
+      // 09 · End card
+      tl.fromTo("#end-mark", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 79.2);
+      reveal("#end-url", 80.0);
+      reveal("#end-status", 80.8);
+      reveal("#end-note", 81.6);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

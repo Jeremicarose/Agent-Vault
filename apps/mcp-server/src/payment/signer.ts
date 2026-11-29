@@ -13,7 +13,7 @@ import {
   parseExecuteErrorResponse,
   type ProxyPaymentHeader,
 } from '@x402/contracts'
-import { buildInternalServiceAuthHeader } from '@web/lib/auth/internal'
+import { buildInternalServiceAuthHeader } from '../auth/internal.js'
 import { db, paymentIntents, type SessionKey, type ApiProxy } from '../db/client.js'
 import { decryptSessionPrivateKey, type HybridEncryptedData } from '../crypto/server-keys.js'
 

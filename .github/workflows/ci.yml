@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CI: true
+  DATABASE_URL: postgres://ci:ci@localhost:5432/agentvault
+  NEXT_PUBLIC_REOWN_PROJECT_ID: ci-project
+  SESSION_SECRET: ci-only-session-secret-32-chars-min
+  INTERNAL_SERVICE_SECRET: ci-internal-secret
+  MCP_CLIENT_SECRET: ci-mcp-secret
+  SERVER_PUBLIC_KEY: ci-public-key
+  SERVER_PRIVATE_KEY: ci-private-key
+
+jobs:
+  verify:
+    name: Typecheck, test, build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck all workspaces
+        run: pnpm type-check
+
+      - name: Unit tests
+        run: pnpm test:unit
+
+      - name: Hardhat contract tests
+        run: pnpm test:contracts
+
+      - name: Lint web app
+        run: pnpm lint
+
+      - name: Build all workspaces
+        run: pnpm build

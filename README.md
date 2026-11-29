@@ -10,10 +10,45 @@
 |---|---|
 | **Live Demo** | [agent-vault-web.vercel.app](https://agent-vault-web-jeremicaroses-projects.vercel.app) |
 | **Demo Video** | [YouTube](https://youtu.be/NyGqEoTo7u4) |
+| **Simulated Walkthrough** | [90-second MP4](demo-video/agentvault-90s-demo.mp4) — labeled simulation; identifiers are illustrative. |
 | **Smart Contract** | [`0x624f7c953dac044f3a38e7230c16f410cf7301d2`](https://hashscan.io/testnet/contract/0x624f7c953dac044f3a38e7230c16f410cf7301d2) |
 | **Track** | AI & Agents |
 | **Bounty** | Hashgraph Online |
 | **Developer** | Jeremi Carose |
+
+---
+
+## Status
+
+This is a prototype with working core paths and documented hardening work still open. Demo/simulation paths are disabled in production.
+
+### Implemented now
+
+| Area | What works today |
+|---|---|
+| Contracts | `AgentDelegator.sol`: ERC-7702 delegation, scoped session keys, grant/revoke, EIP-712, EIP-1271, batch execution. 36 Hardhat tests pass. |
+| Web app | SIWX wallet auth, marketplace browsing/creation, encrypted proxy credentials, workflow builder, MCP server configuration. |
+| MCP | Tool registry, OAuth bearer validation, stdio bridge, workflow tools, HCS tool-invocation logging helpers. |
+| Payments | The proxy endpoint verifies on-chain ERC-20 `Transfer` events for supported Hedera chains and rejects reused intents/tx hashes. |
+| Fail-closed production | `X-DEMO`, off-chain sessions, payment-failure fallbacks, and unauthenticated MCP dev access are blocked when `NODE_ENV=production`. |
+| Quality gates | Typecheck, unit tests, contract tests, lint, build, and CI workflow are in place. |
+
+### Planned / not production-ready
+
+| Area | Still open |
+|---|---|
+| Web "Try it" panel | Simulation only. It uses `X-DEMO` outside production; production paid execution goes through the MCP path with a signed `X-PAYMENT` header. |
+| Settlement | Reconciliation and partial-failure handling are tracked in milestone M2. |
+| Security | External audit, certified egress policy, scope-aware auth rotation, and OAuth negative coverage are tracked in M3/M4. |
+| Observability | Correlation IDs, staging dashboards, audit search/export, and alerting are tracked in M5. |
+| Readiness | Key management, policy templates, trust dashboard, repo hygiene, and pilot readiness are tracked in M6. |
+| Deployment | Testnet-focused and unaudited. Do not use with production funds. |
+
+Open work is triaged in [GitHub milestones](https://github.com/Jeremicarose/Agent-Vault/milestones).
+
+### Simulated 90-second walkthrough
+
+The [MP4](demo-video/agentvault-90s-demo.mp4) walks the MCP paid path: discovery → scoped limits → signed `X-PAYMENT` → proxy gate → on-chain settlement → HCS audit. It is explicitly labeled **SIMULATED WALKTHROUGH**; wallet addresses, tx hashes, and session IDs are illustrative, and no private key or live wallet is used. The editable HyperFrames source is in [`demo-video/`](demo-video/), with the story, spec, and review notes alongside it.
 
 ### Project Description (100 words)
 
@@ -66,11 +101,11 @@ agent_vault/
 
 ## What AgentVault Enables
 
-- **Services Marketplace** — Browse, create, and monetize API proxies with usage-based pricing
+- **Services Marketplace** — Browse and create API proxies. The web "Try it" panel is a simulation; real paid execution goes through MCP with on-chain verification.
 - **Composable Workflows** — Chain API calls + on-chain actions into reusable automations
 - **MCP Server Integration** — Expose tools to AI agents (Claude, ChatGPT) via Model Context Protocol
 - **Bounded Autonomy** — Scoped session keys limit what agents can do (contracts, methods, values, time)
-- **Immutable Audit Trail** — Every agent action logged to HCS for verifiable transparency
+- **Immutable Audit Trail** — Tool invocations can be logged to HCS for verifiable transparency
 - **Smart Account Upgrade** — EOAs upgraded to smart accounts via ERC-7702 delegation
 
 ---
@@ -106,10 +141,22 @@ flowchart LR
 
 ### Prerequisites
 
-- Node.js 20+
-- pnpm 9+
+- Node.js 22+
+- pnpm 9.15+
 - MetaMask browser extension
 - Claude Code CLI (for MCP testing)
+
+### Quality gates
+
+```bash
+pnpm type-check        # all workspaces
+pnpm test:unit         # package + app unit tests
+pnpm test:contracts    # Hardhat contract tests
+pnpm lint              # web lint
+pnpm build             # full monorepo build
+```
+
+The same checks run in `.github/workflows/ci.yml`.
 
 ### 1. Clone & Install
 
@@ -162,7 +209,7 @@ pnpm dev:mcp
 1. Open http://localhost:3000 — redirects to the Services Marketplace
 2. **Connect Wallet** — Click "Connect Wallet", select MetaMask, sign the SIWX message
 3. **Browse Services** — See Token Price API and Hedera Account Balance services
-4. **Try a Service** — Click on Token Price API → "Make Request" → see live CoinGecko data
+4. **Try a Service (simulation)** — Click on Token Price API → "Make Request" → see live CoinGecko data. This panel sends `X-DEMO` outside production and is not a paid execution path.
 5. **Create a Service** — Go to Dashboard → Create a new API proxy
 6. **Build a Workflow** — Go to Workflows → Create an automation chaining API + on-chain steps
 7. **Configure AI Agent** — Go to Dashboard → AI Agent Hub → Create MCP server, assign tools
@@ -191,7 +238,7 @@ Visit the live deployment: https://agent-vault-web-jeremicaroses-projects.vercel
 
 1. Connect MetaMask (Hedera Testnet)
 2. Get testnet HBAR from https://portal.hedera.com/faucet
-3. Browse and test services in the marketplace
+3. Browse services in the marketplace. The web "Try it" panel is a simulation; production paid calls require a signed `X-PAYMENT` header from the MCP path.
 
 ---
 
@@ -217,7 +264,7 @@ In the demo, an AI agent (Claude) interacts with Hedera through AgentVault:
 3. **Reasons over results** — Analyzes price data, calculates portfolio values
 4. **Executes workflows** — Chains API calls with on-chain actions (price check → transfer)
 
-All actions are bounded by session key permissions. No private keys are shared. Every action is logged to HCS.
+This scenario is a simulation in the web UI. The MCP paid path is the real execution path: it signs a scoped payment header, the proxy verifies the on-chain transfer, and tool invocations are logged to HCS. No private keys are shared.
 
 ---
 
@@ -229,7 +276,7 @@ All actions are bounded by session key permissions. No private keys are shared. 
 | **Composable Execution** | Mix HTTP APIs + smart contract calls in single workflows |
 | **MCP Native** | First-class Model Context Protocol support for Claude & ChatGPT |
 | **HCS Audit Trail** | Immutable, verifiable log of every agent action on Hedera |
-| **Usage-Based Payments** | APIs priced per-request with HTS-compatible settlement |
+| **Usage-Based Payments** | APIs priced per-request; proxy verifies ERC-20 `Transfer` events on supported Hedera chains. Web UI is simulation-only. |
 | **Visual Builder** | No-code workflow editor with drag-and-drop step configuration |
 
 ---

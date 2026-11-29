@@ -6,10 +6,7 @@ import { db, apiProxies } from '../db/client.js'
 import { eq } from 'drizzle-orm'
 import { logToolInvocation } from '../hcs/client.js'
 import { evaluateProxyToolAccess } from './proxy-tool-access.js'
-
-function isDemoModeAllowed(): boolean {
-  return process.env.NODE_ENV !== 'production' || process.env.MCP_DEV_MODE === 'true'
-}
+import { isDemoModeAllowed } from '../runtime.js'
 
 /**
  * Variable definition from the proxy schema

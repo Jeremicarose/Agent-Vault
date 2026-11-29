@@ -62,6 +62,13 @@ export async function verifyPaymentSettlement(
     return { settled: false, error: `Unsupported chain: ${chainId}` }
   }
 
+  let expectedAmount: bigint
+  try {
+    expectedAmount = BigInt(amount)
+  } catch {
+    return { settled: false, error: 'Invalid amount — expected base units as a decimal string' }
+  }
+
   const publicClient = createPublicClient({
     chain,
     transport: http(),
@@ -86,7 +93,6 @@ export async function verifyPaymentSettlement(
   })
 
   const expectedTo = to.toLowerCase()
-  const expectedAmount = BigInt(amount)
 
   const matchingTransfer = transferLogs.find((log) => {
     const logFrom = ('0x' + (log.topics[1]?.slice(26) ?? '')) as Address

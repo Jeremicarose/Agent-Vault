@@ -7,6 +7,9 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsup",
     "start": "node dist/index.js",
+    "type-check": "tsc --noEmit",
+    "test": "pnpm test:runtime && pnpm test:proxy-tool && pnpm test:relay",
+    "test:runtime": "node --import tsx --test src/runtime.test.ts",
     "test:proxy-tool": "node --import tsx --test src/tools/proxy-tool-access.test.ts",
     "test:relay": "node --import tsx --test src/tools/relay-execution.test.ts"
   },

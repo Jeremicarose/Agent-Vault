@@ -5,6 +5,7 @@ import {
   decryptHeaderMap,
   decryptSessionPrivateKey,
   getServerKeyHealth,
+  refreshServerKeyProvider,
   type HybridEncryptedData,
 } from './server-keys'
 
@@ -48,6 +49,7 @@ const { publicKey, privateKey } = generateKeyPairSync('rsa', {
 test.before(() => {
   process.env.SERVER_PUBLIC_KEY = publicKey
   process.env.SERVER_PRIVATE_KEY = privateKey
+  refreshServerKeyProvider()
 })
 
 test.after(() => {
@@ -80,10 +82,10 @@ test('decryptSessionPrivateKey returns decrypted private key', () => {
 })
 
 test('getServerKeyHealth reports configured state', () => {
-  assert.deepEqual(getServerKeyHealth(), {
-    configured: true,
-    provider: 'env',
-    publicKeyConfigured: true,
-    privateKeyConfigured: true,
-  })
+  const health = getServerKeyHealth()
+
+  assert.equal(health.configured, true)
+  assert.equal(health.provider, 'env')
+  assert.equal(health.publicKeyConfigured, true)
+  assert.equal(health.privateKeyConfigured, true)
 })

@@ -30,8 +30,9 @@ const PROXY_TIMEOUT_MS = 30_000
 /**
  * Main proxy endpoint that handles payments.
  *
- * TODO: Payment verification and settlement are stubbed during Hedera migration.
- * Re-implement with HTS payment logic.
+ * Payment settlement is verified on-chain with viem for supported Hedera chains.
+ * Demo mode is explicitly gated to non-production environments and must never
+ * bypass payment verification in production.
  */
 async function handleProxyRequest(
   request: NextRequest,
@@ -140,9 +141,10 @@ async function handleProxyRequest(
       )
     }
 
-    // Payment verification — demo mode skips payment for hackathon testing
+    // Demo mode skips payment only in non-production environments.
+    // Production requests without a verified settlement are rejected above.
     if (isDemoMode) {
-      console.log('[Proxy] Demo mode — payment skipped')
+      console.log('[Proxy] Demo mode — payment skipped (non-production only)')
     }
 
     if (paymentHeaderValue && !isDemoMode) {

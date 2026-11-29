@@ -12,6 +12,7 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 import { validateBearerToken, type AuthContext } from './auth/oauth.js'
+import { isDemoModeAllowed } from './runtime.js'
 import { toolRegistry, type McpServerConfig } from './tools/registry.js'
 import { createToolsForServer, type ToolContext } from './tools/proxy-tool.js'
 import { createWorkflowToolsForServer } from './tools/workflow-tool.js'
@@ -97,7 +98,7 @@ export function createApp(config: { nextAppUrl: string; chainId: number; mcpPubl
 
     await mcpServer.connect(transport)
 
-    const internalTransport = transport as StreamableHTTPServerTransport & {
+    const internalTransport = transport as unknown as {
       _webStandardTransport?: {
         sessionId?: string
         _initialized?: boolean
@@ -341,14 +342,47 @@ export function createApp(config: { nextAppUrl: string; chainId: number; mcpPubl
     const auth = await validateBearerToken(authHeader)
 
     if (!auth) {
-      // In local dev mode, allow unauthenticated access with a default context
-      const isLocalDev = process.env.NODE_ENV !== 'production' || process.env.MCP_DEV_MODE === 'true'
-      if (isLocalDev) {
+      // Simulation mode is restricted to non-production environments.
+      if (isDemoModeAllowed()) {
         console.log(`[MCP] Dev mode: allowing unauthenticated access for slug "${slug}"`)
+        const now = new Date()
+        const userId = randomUUID()
+        const walletAddress = '0x0000000000000000000000000000000000000000'
+        const scopes = ['hts:payments', 'mcp:tools', 'workflow:token-approvals']
         req.mcpAuth = {
-          userId: 'dev-user',
-          walletAddress: '0x0000000000000000000000000000000000000000',
-          scopes: ['hts:payments', 'mcp:tools', 'workflow:token-approvals'],
+          user: {
+            id: userId,
+            walletAddress,
+            createdAt: now,
+            updatedAt: now,
+          },
+          session: {
+            id: randomUUID(),
+            userId,
+            sessionId: `0x${'0'.repeat(64)}`,
+            sessionKeyAddress: walletAddress,
+            encryptedPrivateKey: {
+              encryptedKey: '',
+              iv: '',
+              ciphertext: '',
+              tag: '',
+            },
+            scopes,
+            onChainParams: null,
+            allowedTargets: [],
+            allowedSelectors: [],
+            validAfter: now,
+            validUntil: new Date(now.getTime() + 60 * 60 * 1000),
+            approvedContracts: [],
+            oauthClientId: null,
+            oauthGrantId: null,
+            isActive: true,
+            revokedAt: null,
+            createdAt: now,
+            updatedAt: now,
+          },
+          scopes,
+          accessTokenId: randomUUID(),
           mcpSlug: slug,
         }
         next()

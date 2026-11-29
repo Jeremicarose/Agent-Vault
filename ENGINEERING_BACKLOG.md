@@ -8,6 +8,19 @@ Related docs:
 - `SPRINT_PLAN_12_WEEKS.md`
 - `FOUNDER_INVESTOR_ROADMAP.md`
 
+## Current triage (2026-11-29)
+
+- Closed: #32 SSRF protections, #33 internal/metadata destination blocking, #26 browser-session dependency removal.
+- Remaining work is grouped into milestones:
+  - M1 Runtime correctness
+  - M2 Payments and settlement
+  - M3 MCP auth and boundaries
+  - M4 Proxy security
+  - M5 Audit and observability
+  - M6 Readiness and quality
+- See [GitHub milestones](https://github.com/Jeremicarose/Agent-Vault/milestones) for live status.
+- Quality gates now run in CI: typecheck, unit tests, Hardhat tests, lint, build.
+
 ## Backlog Usage
 
 - Priority scale:
@@ -25,13 +38,13 @@ Related docs:
 
 ### P0 Tasks
 
-- Remove payment-failure fallback to demo mode in `apps/mcp-server/src/tools/proxy-tool.ts`.
-- Add explicit environment gating for any `X-DEMO` behavior across:
+- [x] Remove payment-failure fallback to demo mode in production in `apps/mcp-server/src/tools/proxy-tool.ts`.
+- [x] Add explicit environment gating for any `X-DEMO` behavior across:
   - `apps/mcp-server/src/tools/proxy-tool.ts`
   - `apps/mcp-server/src/stdio-bridge.ts`
   - `apps/web/app/api/proxy/[id]/route.ts`
-- Block off-chain fake session creation in production mode in `apps/web/app/api/sessions/route.ts`.
-- Add tests proving production mode fails closed when:
+- [x] Block off-chain fake session creation in production mode in `apps/web/app/api/sessions/route.ts`.
+- [x] Add tests proving production mode fails closed when:
   - payment is absent
   - session is invalid
   - auth is missing
@@ -89,8 +102,8 @@ Related docs:
 
 ### P0 Tasks
 
-- Introduce service-to-service authentication between MCP server and backend execution APIs.
-- Remove any reliance on browser-session auth for server-side agent execution.
+- [x] Introduce service-to-service authentication between MCP server and backend execution APIs.
+- [x] Remove any reliance on browser-session auth for server-side agent execution.
 - Review OAuth token flow across:
   - `apps/web/app/api/oauth/authorize/route.ts`
   - `apps/web/app/api/oauth/token/route.ts`
@@ -131,9 +144,9 @@ Related docs:
 
 ### P0 Tasks
 
-- Add SSRF protections for user-configured proxy targets.
-- Validate allowed schemes, hosts, and optionally CIDR ranges.
-- Block access to internal metadata services and local network targets.
+- [x] Add SSRF protections for user-configured proxy targets.
+- [x] Validate allowed schemes, hosts, and optionally CIDR ranges.
+- [x] Block access to internal metadata services and local network targets.
 - Add request-size, timeout, and header count limits.
 
 ### P1 Tasks

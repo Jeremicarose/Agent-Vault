@@ -32,7 +32,7 @@ interface UseApiTryItReturn {
   executeRequest: () => Promise<void>
 }
 
-function isDemoModeAllowed(): boolean {
+function isSimulationModeAllowed(): boolean {
   return process.env.NODE_ENV !== 'production'
 }
 
@@ -77,10 +77,11 @@ function convertVariables(
 }
 
 /**
- * Hook for executing API requests with payment
+ * Hook for the marketplace "Try it" panel.
  *
- * TODO: Payment signing (createPaymentHeader) needs Hedera implementation.
- * Currently, requests are sent without payment headers during migration.
+ * This panel is a simulation outside production. Real paid execution goes
+ * through the MCP tool path, which signs a payment header and is verified
+ * on-chain by the proxy endpoint.
  */
 export function useApiTryIt({
   proxyUrl,
@@ -130,11 +131,12 @@ export function useApiTryIt({
         'X-Variables': JSON.stringify(typedVariables),
       }
 
-      if (isDemoModeAllowed()) {
+      if (isSimulationModeAllowed()) {
         headers['X-DEMO'] = 'true'
       }
 
-      // Make request. In non-production contexts this can use demo mode for testing.
+      // Simulation requests only run outside production. Production requests
+      // require a real X-PAYMENT header and are rejected with 402 otherwise.
       const fetchResponse = await fetch(proxyUrl, {
         method: httpMethod,
         headers,

@@ -17,6 +17,7 @@
   ],
   "scripts": {
     "build": "tsup",
+    "type-check": "tsc --noEmit",
     "test": "tsx --test index.test.ts"
   },
   "devDependencies": {
