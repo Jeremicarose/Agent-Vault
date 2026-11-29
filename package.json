@@ -18,10 +18,11 @@
     "type-check": "pnpm build:packages && pnpm --filter '@x402/contracts' --filter '@x402/key-management' --filter mcp-server --filter web --filter hardhat type-check",
     "test": "pnpm build:packages && pnpm --filter @x402/contracts test && pnpm --filter @x402/key-management test && pnpm --filter mcp-server test && pnpm --filter web test && pnpm --filter hardhat test",
     "test:unit": "pnpm build:packages && pnpm --filter @x402/contracts test && pnpm --filter @x402/key-management test && pnpm --filter mcp-server test && pnpm --filter web test",
-    "test:contracts": "pnpm --filter hardhat test"
+    "test:contracts": "pnpm --filter hardhat test",
+    "test:deploy-config": "node -e \"const fs=require('fs'); const files=['apps/web/package.json','apps/mcp-server/package.json']; const bad=files.filter(f=>JSON.parse(fs.readFileSync(f,'utf8')).engines?.node!=='26.x'); if(bad.length){console.error('Expected engines.node=26.x in '+bad.join(', ')); process.exit(1)} console.log('Deployment Node engines OK')\""
   },
   "engines": {
-    "node": ">=22.0.0",
+    "node": "26.x",
     "pnpm": ">=9.15.4"
   }
 }
