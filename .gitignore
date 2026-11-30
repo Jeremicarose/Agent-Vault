@@ -1,8 +1,27 @@
 node_modules
-docs
-.claude
-.env.local
-CLAUDE.md
+
+# Build output
 dist/
-logs/
+.next/
+artifacts/
+cache/
+coverage/
+*.tsbuildinfo
+
+# Deployment/generated state
 .vercel/
+hardhat/ignition/deployments/
+logs/
+demo-video/.hyperframes/
+demo-video/.thumbnails/
+demo-video/.waveform-cache/
+
+# Local environment
+.env.local
+.env.*.local
+
+# Agent/tool instructions
+CLAUDE.md
+
+# OS
+.DS_Store

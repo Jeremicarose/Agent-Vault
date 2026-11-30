@@ -1,7 +1,7 @@
 /**
- * Deployed Contract Addresses
+ * Deployed contract addresses.
  *
- * Source: hardhat/ignition/deployments/chain-{id}/deployed_addresses.json
+ * Testnet deployment is verified on HashScan and recorded in README.md.
  */
 
 import type { Address } from 'viem'

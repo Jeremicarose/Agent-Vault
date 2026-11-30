@@ -76,26 +76,19 @@ AgentVault is an agent-native execution fabric on Hedera that enables AI agents 
 ## Repository Structure
 
 ```
-agent_vault/
+agent-vault/
 ├── apps/
-│   ├── web/                    # Next.js web application
-│   │   ├── app/                # App router pages & API routes
-│   │   ├── features/           # Feature modules (proxy, workflows, authorization)
-│   │   ├── lib/                # Shared utilities (db, auth, crypto, session keys)
-│   │   └── scripts/            # Database seed scripts
+│   ├── web/                    # Next.js control plane + API routes
 │   └── mcp-server/             # MCP server (stdio + HTTP transports)
-│       └── src/
-│           ├── stdio-bridge.ts # Stdio MCP bridge for Claude Code
-│           ├── server.ts       # HTTP MCP server with OAuth
-│           ├── tools/          # Tool registry & proxy tools
-│           ├── hcs/            # HCS audit trail & agent identity
-│           ├── payment/        # Payment signing via session keys
-│           └── auth/           # OAuth 2.1 provider
-├── hardhat/                    # Smart contract development
-│   └── contracts/
-│       └── AgentDelegator.sol  # Session key + smart account contract
-└── packages/                   # Shared packages
+├── hardhat/                    # Solidity contracts and tests
+├── packages/
+│   ├── contracts/              # Shared contract ABI/address helpers
+│   └── key-management/         # Shared key utilities
+├── demo-video/                 # Editable simulated walkthrough source + MP4
+└── .github/workflows/ci.yml    # Quality gates
 ```
+
+Generated folders such as `dist/`, `.next/`, `artifacts/`, and deployment journals are intentionally ignored and recreated by `pnpm build`.
 
 ---
 
@@ -141,7 +134,7 @@ flowchart LR
 
 ### Prerequisites
 
-- Node.js 22+
+- Node.js 26.x
 - pnpm 9.15+
 - MetaMask browser extension
 - Claude Code CLI (for MCP testing)
